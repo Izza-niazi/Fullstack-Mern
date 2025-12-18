@@ -2,9 +2,9 @@ var express = require("express");
 var router = express.Router();
 var User = require("../../models/User");
 const jwt = require("jsonwebtoken");
-const _ = require("lodash");
 const config = require("config");
 const bcrypt = require("bcryptjs");
+
 router.post("/", async function (req, res, next) {
   let user = await User.findOne({
     email: req.body.email,
@@ -23,7 +23,7 @@ router.post("/", async function (req, res, next) {
     config.get("jwtPrivateKey")
   );
 
-  return res.send(token);
+  return res.json({ token });
 });
 
 module.exports = router;

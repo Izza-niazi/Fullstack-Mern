@@ -22,6 +22,25 @@
       crossorigin="anonymous"
     ></script>
     <link rel="stylesheet" href="/stylesheets/style.css" />
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const currentPath = window.location.pathname;
+        const navLinks = document.querySelectorAll(".navbar .nav-link");
+        navLinks.forEach((link) => {
+          link.classList.remove("active");
+          link.removeAttribute("aria-current");
+          if (
+            link.getAttribute("href") === currentPath ||
+            (currentPath !== "/" &&
+              link.getAttribute("href") !== "/" &&
+              currentPath.startsWith(link.getAttribute("href")))
+          ) {
+            link.classList.add("active");
+            link.setAttribute("aria-current", "page");
+          }
+        });
+      });
+    </script>
   </head>
   <body>
     <%-include("./layouts/partials/header") %> <% if(typeof(flash)!="undefined")
@@ -32,8 +51,14 @@
     <% }%>
     <div class="container body"><%-body %></div>
 
-    <hr />
-    <h5>This is Footer</h5>
+    <footer class="footer mt-5 py-4">
+      <div class="container">
+        <div class="text-center text-muted">
+          <p class="mb-2">Awesome Shop. All rights reserved.</p>
+          <small class="text-pink">Izza Khan Niazi SP23-BCS-059</small>
+        </div>
+      </div>
+    </footer>
     <%- defineContent("footer") %>
   </body>
 </html>

@@ -1,71 +1,108 @@
-# A Full Stack App developed using MERN
+# E-commerce Full Stack Application
 
-This repo hosts a Express App in main folder and a React App in admin folder
+Express.js + EJS + MongoDB e-commerce application with admin panel.
+
+## Technology Stack
+
+- **Backend**: Express.js, Node.js
+- **Database**: MongoDB with Mongoose
+- **Templating**: EJS (Embedded JavaScript)
+- **Authentication**: Session-based with bcrypt password hashing
+- **File Upload**: Multer for product images
 
 ## Run Locally
 
-### Server
+### Prerequisites
 
-from main folder run
+- Node.js 16.18.1
+- MongoDB running locally or connection string
+- Nodemon (optional, for development)
 
-> npm install
+### Installation
 
-> npm run dev
+1. Install dependencies:
+```bash
+npm install
+```
 
-Application will start at localhost:4000
-you should have installed nodmeon once using below commad
+2. Install nodemon globally (optional):
+```bash
+npm i nodemon -g
+```
 
-> npm i nodemon -g
+3. Configure MongoDB connection in `config/development.json`:
+```json
+{
+  "db": "mongodb://localhost:27017/fullstack",
+  "port": "4000",
+  "sessionSecret": "YourSessionSecret",
+  "jwtPrivateKey": "YourJWTKey"
+}
+```
 
-### Client
+4. Start the application:
+```bash
+npm run dev
+```
 
-admin folder resides inside same root folder go to admin folder and execute following commands
+Application will start at `http://localhost:4000`
 
-> npm i
+## Features
 
-> npm start
+### Customer Features
+- Product listing with pagination
+- Gender filter (Men/Women)
+- Shopping cart (cookie-based)
+- User registration and login
+- Account management
 
-react app will start at localhost:3000/admin
+### Admin Features
+- Separate admin panel layout
+- Full CRUD operations for products
+- Product image upload
+- Admin-only access control
 
-## Deploy
+## Creating Admin User
 
-This application is heroku ready you must declare three environment variables namely
+Use Postman to create an admin user:
 
-jwtPrivateKey
+**POST** `http://localhost:4000/api/users/create-admin`
 
-db
+```json
+{
+  "name": "Admin User",
+  "email": "admin@example.com",
+  "password": "yourpassword"
+}
+```
 
-sessionSecret
+## Project Structure
 
-db will contain the connection string of your mongo db
-ideally you should create a project at http://mongodb.com and get a connection string from there.
+```
+├── app.js                 # Main Express application
+├── bin/www               # Server entry point
+├── models/               # Mongoose models (User, Product)
+├── routes/               # Route handlers
+│   ├── index.js         # Auth routes
+│   ├── shop.js          # Product listing, cart
+│   ├── protected.js     # Protected user routes
+│   ├── api/             # REST API endpoints
+│   └── super-admin/     # Admin panel routes
+├── middlewares/          # Custom middleware
+├── views/               # EJS templates
+│   ├── layout.ejs       # Main layout
+│   ├── super-admin-layout.ejs  # Admin layout
+│   ├── site/            # Customer pages
+│   └── super-admin/     # Admin pages
+└── public/              # Static files (CSS, images)
+```
 
-just copy the code in your own repo and link your heroku with this code.
+## Default Routes
 
-## Data integrity
-
-A Cron job runs at the server to refresh the data every 30 minutes.
-comment out
-
-> const { startCronJobs } = require("./croneJobs/index");
-
-to avoid data refresh
-
-## default user
-
-name:"usman",
-email:"admin@admin.com"
-password:"admin"
-roles:["admin","customer"]
-
-every user who has admin in its roles array will be able to modify the data.
-
-## caution
-
-locally react app will not be served from express. In order to do that you need to run following command from admin folder
-
-> npm run build
-
-## info
-
-Live version is hosted at https://fullstack-usman.herokuapp.com/
+- `/` - Product listing
+- `/login` - User login
+- `/register` - User registration
+- `/cart` - Shopping cart
+- `/my-account` - User account (requires login)
+- `/super-admin` - Admin dashboard (admin only)
+- `/super-admin/products` - Product management (admin only)

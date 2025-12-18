@@ -2,6 +2,7 @@ var express = require("express");
 var router = express.Router();
 var Product = require("../../models/Product");
 const multer = require("multer");
+
 const storage = multer.diskStorage({
   destination: (req, file, callBack) => {
     callBack(null, "public/images/uploaded");
@@ -10,16 +11,20 @@ const storage = multer.diskStorage({
     callBack(null, `${Date.now() + file.originalname.split(" ").join("-")}`);
   },
 });
+
 let upload = multer({ storage });
+
 router.get("/:id", async function (req, res, next) {
   let product = await Product.findById(req.params.id);
   return res.send(product);
 });
+
 router.get("/", async function (req, res, next) {
   let products = await Product.find();
 
   return res.send(products);
 });
+
 router.post("/", upload.single("image"), async function (req, res, next) {
   let product = new Product(req.body);
 
@@ -28,6 +33,7 @@ router.post("/", upload.single("image"), async function (req, res, next) {
   await product.save();
   res.send(product);
 });
+
 router.put("/:id", async function (req, res, next) {
   let product = await Product.findById(req.params.id);
   product.name = req.body.name;
@@ -38,6 +44,7 @@ router.put("/:id", async function (req, res, next) {
   await product.save();
   return res.send(product);
 });
+
 router.delete("/:id", async function (req, res, next) {
   try {
     let product = await Product.findById(req.params.id);
@@ -47,4 +54,5 @@ router.delete("/:id", async function (req, res, next) {
     return res.status(400).send("Invalid Id");
   }
 });
+
 module.exports = router;

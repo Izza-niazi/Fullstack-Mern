@@ -1,16 +1,18 @@
 var express = require("express");
 var router = express.Router();
 var Category = require("../../models/Category");
-const multer = require("multer");
+
 router.get("/:id", async function (req, res, next) {
   let catagories = await Category.findById(req.params.id);
   return res.send(catagories);
 });
+
 router.get("/", async function (req, res, next) {
   let catagories = await Category.find();
 
   return res.send(catagories);
 });
+
 router.put("/:id", async function (req, res, next) {
   let catagories = await Category.findById(req.params.id);
   catagories.name = req.body.name;
@@ -18,6 +20,7 @@ router.put("/:id", async function (req, res, next) {
   await catagories.save();
   return res.send(catagories);
 });
+
 router.delete("/:id", async function (req, res, next) {
   try {
     let catagories = await Category.findById(req.params.id);

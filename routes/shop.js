@@ -1,57 +1,47 @@
-var express = require("express");
-var router = express.Router();
-var Product = require("../models/Product");
-const Category = require("../models/Category");
-router.get("/cart", async function (req, res, next) {
-  let cart = req.cookies.cart;
-  if (!cart) cart = [];
-  let products = await Product.find({ _id: { $in: cart } });
+const express = require("express");
+const router = express.Router();
+const Product = require("../models/Product");
 
-  let total = products.reduce(
-    (total, product) => total + Number(product.price),
-    0
-  );
+const PAGE_LIMIT = 10;
 
+router.get("/cart", async (req, res) => {
+  const cart = req.cookies.cart || [];
+  const products = await Product.find({ _id: { $in: cart } });
+  const total = products.reduce((sum, p) => sum + Number(p.price), 0);
   res.render("site/cart", { products, total });
 });
-router.get("/add-cart/:id", function (req, res, next) {
-  let cart = req.cookies.cart;
-  if (!cart) cart = [];
-  cart.push(req.params.id);
+
+router.get("/add-cart/:id", (req, res) => {
+  const cart = [...(req.cookies.cart || []), req.params.id];
   res.cookie("cart", cart);
   req.flash("success", "Product Added To Cart");
   res.redirect("/");
 });
 
-router.get("/:page?", async function (req, res, next) {
-  let page = Number(req.params.page);
-  let pageSize = 10;
-  let skip = (page - 1) * pageSize;
-  if (!page) page = 1;
-  if (!skip) skip = 0;
-
-  // return res.send({ page, pageSize, skip });
-  let products = await Product.find().skip(skip).limit(pageSize);
-  let totalProducts = await Product.countDocuments();
-  let totalPages = Math.ceil(totalProducts / pageSize);
-  return res.render("site/homepage", {
-    pagetitle: "Awesome Products",
-    products,
-    page,
-    pageSize,
-    totalPages,
-  });
+router.get("/remove-cart/:id", (req, res) => {
+  const cart = (req.cookies.cart || []).filter(id => id !== req.params.id);
+  res.cookie("cart", cart);
+  req.flash("success", "Product removed from cart");
+  res.redirect("/cart");
 });
 
-router.get("/:Catagorys?", async function (req, res, next) {
-  let catagories = await Category;
-  let Categorys = [shirt, pant, beg, trousels, dresses];
-      // return res.send({ page, pageSize, skip });
-  return res.render("site/collections/Catetorys", {
-    Category_title: "All Catagories",
-      catagories,
-      Categorys,
-  
+router.get("/", async (req, res) => {
+  const page = Math.max(Number(req.query.page) || 1, 1);
+  const skip = (page - 1) * PAGE_LIMIT;
+  const filter = req.query.category ? { department: req.query.category } : {};
+
+  const [products, totalProducts] = await Promise.all([
+    Product.find(filter).skip(skip).limit(PAGE_LIMIT),
+    Product.countDocuments(filter)
+  ]);
+
+  res.render("site/homepage", {
+    pagetitle: "Products",
+    products,
+    page,
+    totalPages: Math.ceil(totalProducts / PAGE_LIMIT),
+    totalProducts,
+    category: req.query.category || "",
   });
 });
 
